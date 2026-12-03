@@ -6,6 +6,7 @@
 #include <dirent.h>
 #include <stdbool.h>
 #include <ftw.h>
+struct stat sb;
 // helpers
 bool HASFLAG(int argc, char* argv[], char* flag) {
   for (int i = 0; i < argc; i++) {
@@ -80,29 +81,35 @@ bool del(int argc, char* argv[]) {
     if (nempty == -1) 
     {
       struct dirent *entry;
-      struct stat sb;
       deletedir(argv[2]);
     }
   }
 }
 
 bool deletedir(char* pathname) {
-  if (!dir) {printf("Error: Directory '%s' does not exist, so it cannot be deleted\n"); return false;}
   DIR*dir = opendir(pathname);
   while ((entry = readdir(dir)) != NULL) 
   {
-    if (stat(pathname, &sb) == 0 && S_ISDIR(sb.st_mode)) 
-    {
-      deletedir(pathname);
-    } 
+    if (stat(pathname, &sb) == 0) {
+      if (S_ISDIR(sb.st_mode)) 
+      {
+        deletedir(pathname);
+      } 
+      else 
+      {
+        const char* name = entry->d_name;
+        if(remove(name) != 0 ) 
+        {
+          printf("Error: could not delete file in dir:\n");
+          perror(NULL);
+        }
+        return true;
+      }
+    }
     else 
     {
-      const char* name = entry->d_name;
-      if(remove(name) != 0 ) 
-      {
-        printf("Error: could not delete file in dir:\n");
-        perror(NULL);
-      }
+      printf("Error: Directory '%s' does not exist, so it cannot be deleted\n");
+      return false;
     }
   }
 }
