@@ -6,6 +6,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <limits.h>
+#include <stack>
 #include "helpers.h"
 
 bool makef(int argc, char* argv[]) {
@@ -250,5 +251,20 @@ bool shortcut(int argc, char* argv[])
       puts("Something went wrong trying to save your shortcut");
       return false;
     }
+  }
+}
+
+bool hist (int argc, char* argv[])
+{
+  int cmdc = 15;
+  if (argc == 1) {
+    if (argv[1] == "all") {
+      cmdc = -1;
+    } else if (argv[1] > 0) {
+      cmdc = argv[1];
+    }
+    
+  } else {
+    printf("Error: Expected one argument, got %d\n", argc - 1);
   }
 }
