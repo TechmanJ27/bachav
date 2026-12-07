@@ -1,102 +1,68 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "cmds.h"
 #include <stdint.h>
 #include <stdbool.h>
-#include "helpers.h"
 #include <unistd.h>
-void prt(const char* text) {
-  printf("%s\n", text);
-}
+#include <limits.h>
+#include "commands.h"
 
-bool ver(int argc, char* argv[]) {
-  if (argc == 1) {
-    prt("v1.2.0 (indev)");
-    return true;
-  }
-  else if (argc > 2) {
-    printf("Error: Expected 1 argument, got %d\n", argc - 1);
-    return false;
-  }
-  else 
-  {
-    char* arg = argv[1];
-    if (arg[0] != '+') {
-      printf("Error: expected a flag\n");
-      return false;
-    }
-    else
-    {
-      const unsigned short G       = 3;
-      const unsigned short year    = 2026;
-      const unsigned short month   = 12;
-      const unsigned short release = 2;
-      const char*          state   = "indev";
-      const char*          tag     = "feat";
-      printf("%hu_%hu.%hu_r%hu-%s.%s\n",
-        G,  year, month, release,
-        state, tag);
-      return true;
-    }
-  }
-}
-//bool wipe(int argc, char* argv[]){printf("\033[2J\033[H"); return true;}
-bool _close(int argc, char* argv[]) {exit(1); return true;}
+static constexpr char fmt1_prompt_cwd[] = "bcv@%s -> ";
+static constexpr char msg_prompt_no_cwd[] = "bcv@:< -> ";
+
+static constexpr char fmt1_unrecognized_command[] = "Sorry, %s is not a command we recognize.\n";
+static constexpr char fmt2_help_output[] = "%s: %s\n";
+
+static constexpr char arg_delim[] = " \t\n";
+static constexpr char help_char = '?';
+
+static constexpr size_t input_buffer_size = 256;
+static constexpr size_t max_arguments = 64;
+
 int main(void) {
-  char buffer[256];
-  char* argv[64];
-  bool should_close = false;
-  while (!should_close) {
+  char buffer[input_buffer_size];
+  char* argv[max_arguments];
+
+  while (true) {
     int argc = 0;
-    char cwd[4096];
-    if (getcwd(cwd, sizeof(cwd)) != NULL) printf("bcv@%s -> ", cwd);
-    else printf("bcv@:< -> ");
+    char cwd[PATH_MAX];
 
-    if (fgets(buffer, sizeof(buffer), stdin) == NULL) break;
+    if (getcwd(cwd, sizeof cwd) != nullptr)
+      printf(fmt1_prompt_cwd, cwd);
+    else
+      printf(msg_prompt_no_cwd);
+
+    if (fgets(buffer, sizeof buffer, stdin) == nullptr)
+      break;
     
-    char * tok = strtok(buffer, " \t\n");
-    while (tok != NULL && argc < 63) {
+    char* tok = strtok(buffer, arg_delim);
+    while (tok != nullptr && argc < max_arguments - 1) {
       argv[argc++] = tok;
-      tok = strtok(NULL, " \t\n");
+      tok = strtok(nullptr, arg_delim);
     }
+
     argv[argc] = NULL;
-    if (argc == 0) continue;
+    if (argc == 0)
+      continue;
+
     // command dispatcher
-    typedef bool (*cmd)(int, char**);
-    struct Command { const char* name; cmd func; const char* help; };
+    size_t cmd_index = 0;
+    for (; cmd_index < builtin_commands_length; cmd_index++)
+      if (strcmp(argv[0], builtin_commands[cmd_index].name) == 0)
+        break;
 
-    static const struct Command commands[] = 
-    {
-      {"version",  ver,      "Displays current Bachav version"},
-      {"ndir",     ndir,     "Creates a new directory"},
-      {"sdir",     sdir,     "Creates a new directory and makes it your new working directory"},
-      {"del",      del,      "Deletes a file"},
-      {"makef",    makef,    "Makes a new file"},
-      {"goto",     goto_,    "Changes your current working directory"},
-      {"showdir",  showdir,  "Prints current working directory"},
-      {"peek",     peek,     "Lists directory contents"},
-      //{"wipe",     wipe,     "Wipes the terminal"},
-      {"cmdlst",   cmdlst,   "Prints a list of all current commands"},
-      {"close",    _close,    "Closes the terminal"},
-      {"shortcut", shortcut, "Creates a shortcut for a directory"}
-    };
-    bool success = false;
-    for (size_t i = 0; i < sizeof(commands)/sizeof(commands[0]); i++) 
-    {
-      //if (strcmp(argv[0], "close") == 0) break;
-      if (strcmp(argv[0], commands[i].name) == 0) 
-      {
-        commands[i].func(argc,argv);
-        success = true;
-      }
-      else if (strcmp(argv[0], commands[i].name) == 0 && argv[1][0] == '?')
-      {
-        printf("%s: %s\n", commands[i].name, commands[i].help);
-      } 
-
+    if (cmd_index >= builtin_commands_length) {
+      printf(fmt1_unrecognized_command, argv[0]);
+      continue;
     }
-    if (!success) printf("Sorry, %s is not a command we recognize.\n", argv[0]);
+
+    auto cmd = builtin_commands[cmd_index];
+
+    if (argc > 1 && argv[1][0] == help_char)
+      printf(fmt2_help_output, cmd.name, cmd.help);
+    else
+      cmd.func(argc, argv);
   }
+
   return 0;
 }
