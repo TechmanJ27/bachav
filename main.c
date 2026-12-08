@@ -94,6 +94,7 @@ int main(void) {
           shift(commands[i]);
         } else {
           history.histArr[history.size] = commands[i];
+          history.size = history.size + 1;
         }
       }
       else if (strcmp(argv[0], commands[i].name) == 0 && argv[1][0] == '?')
