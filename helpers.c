@@ -89,3 +89,15 @@ bool WSHORT(const char* name, const char* dir)
   fclose(f);
   return true;
 }
+
+#define historyMax 5
+#typedef char command[30];
+command array[historyMax];
+int headIndex = 0;
+
+command shift(command tail) {
+    command head = array[headIndex];
+    array[headIndex] = tail;
+    headIndex = (headIndex + 1) % size; 
+    return head;
+}
