@@ -6,7 +6,6 @@
 #include <string.h>
 #include <dirent.h>
 #include <limits.h>
-#include <stack>
 #include "helpers.h"
 
 bool makef(int argc, char* argv[]) {
@@ -199,7 +198,8 @@ bool cmdlst(int argc, char* argv[]) {
     "peek",
     "goto",
     "sdir",
-    "shortcut"
+    "shortcut",
+    "hist"
   };
   char* help[9] = { 
     "Displays current shell version", 
@@ -210,7 +210,8 @@ bool cmdlst(int argc, char* argv[]) {
     "Lists directory contents",
     "Changes current working directory",
     "Creates a new directory and changes into it",
-    "!!!! Creates a shortcut for a directory (!! DOESN'T WORK YET !!)"
+    "!!!! Creates a shortcut for a directory (!! DOESN'T WORK YET !!)",
+    "Display commands history"
   };
   if (argc == 1) {
     for (int i = 0; i < 9; i++) {
@@ -262,9 +263,13 @@ bool hist (int argc, char* argv[])
       cmdc = -1;
     } else if (argv[1] > 0) {
       cmdc = argv[1];
+    } else {
+      printf("Error: Argument not recognized");
+      return false;
     }
-    
+    if (history
   } else {
     printf("Error: Expected one argument, got %d\n", argc - 1);
+    return false;
   }
 }
