@@ -44,6 +44,7 @@ bool ver(int argc, char* argv[]) {
 //bool wipe(int argc, char* argv[]){printf("\033[2J\033[H"); return true;}
 bool _close(int argc, char* argv[]) {exit(1); return true;}
 int main(void) {
+  history.size = 0;
   char buffer[256];
   char* argv[64];
   bool should_close = false;
@@ -89,6 +90,11 @@ int main(void) {
       {
         commands[i].func(argc,argv);
         success = true;
+        if (history.size >= historyMax) {
+          shift(commands[i]);
+        } else {
+          history.histArr[history.size] = commands[i];
+        }
       }
       else if (strcmp(argv[0], commands[i].name) == 0 && argv[1][0] == '?')
       {
