@@ -267,7 +267,13 @@ bool hist (int argc, char* argv[])
       printf("Error: Argument not recognized");
       return false;
     }
-    if (history
+    if (history.size = 0) {
+      printf("No commands used yet - use some to get started with bachav!");
+    } else {
+      for (int i = 0; i < history.size; i++) {
+        puts(history.histArr[i]);
+      }
+    }
   } else {
     printf("Error: Expected one argument, got %d\n", argc - 1);
     return false;
