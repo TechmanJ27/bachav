@@ -98,6 +98,6 @@ int headIndex = 0;
 command shift(command tail) {
     command head = array[headIndex];
     array[headIndex] = tail;
-    headIndex = (headIndex + 1) % size; 
+    headIndex = (headIndex + 1) % historyMax; 
     return head;
 }
