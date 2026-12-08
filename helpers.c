@@ -90,14 +90,10 @@ bool WSHORT(const char* name, const char* dir)
   return true;
 }
 
-#define historyMax 5
-#typedef char command[30];
-command array[historyMax];
 int headIndex = 0;
-
 command shift(command tail) {
-    command head = array[headIndex];
-    array[headIndex] = tail;
+    command head = history.histArr[headIndex];
+    history.histArr[headIndex] = tail;
     headIndex = (headIndex + 1) % historyMax; 
     return head;
 }
