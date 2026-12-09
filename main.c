@@ -19,6 +19,47 @@ static constexpr char help_char = '?';
 static constexpr size_t input_buffer_size = 256;
 static constexpr size_t max_arguments = 64;
 
+void run_alias() {
+  char commands[] = aliases[cmd_index - builtin_commands_length];
+  strtok(commands, " && ");
+  for (int i = 0; i < sizeof commands; i++) {
+    char buffer[] = commands[i];
+    
+    char* tok = strtok(buffer, arg_delim);
+    while (tok != nullptr && argc < max_arguments - 1) {
+      argv[argc++] = tok;
+      tok = strtok(nullptr, arg_delim);
+    }
+
+    argv[argc] = NULL;
+    if (argc == 0)
+      continue;
+
+      // command dispatcher
+    size_t cmd_index = 0;
+    for (; cmd_index < builtin_commands_length; cmd_index++)
+      if (strcmp(argv[0], builtin_commands[cmd_index].name) == 0)
+        break;
+  
+    if (cmd_index >= builtin_commands_length) {
+      if (has(cmd_index, *aliases, alias_size)) {
+        printf("Cannot nest aliases");
+        break;
+      } else {
+        printf(fmt1_unrecognized_command, argv[0]);
+        continue;
+      }
+    }
+    
+    auto cmd = builtin_commands[cmd_index];
+  
+    if (argc > 1 && argv[1][0] == help_char)
+      printf(fmt2_help_output, cmd.name, cmd.help);
+    else
+      cmd.func(argc, argv);
+  }
+}
+
 int main(void) {
   char buffer[input_buffer_size];
   char* argv[max_arguments];
@@ -52,7 +93,7 @@ int main(void) {
         break;
 
     if (cmd_index >= builtin_commands_length) {
-      if (has(cmd_index, *aliases, alias_size)) {
+      if (has(cmd_index - builtin_commands_length, *aliases, alias_size)) {
         run_alias();
       } else {
         printf(fmt1_unrecognized_command, argv[0]);
