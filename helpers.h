@@ -13,4 +13,5 @@ extern struct history {
 } history;
 extern int headIndex;
 command shift(command tail)
+bool has(float val, float *arr, size_t size);
 #endif
