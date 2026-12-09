@@ -52,10 +52,14 @@ int main(void) {
         break;
 
     if (cmd_index >= builtin_commands_length) {
-      printf(fmt1_unrecognized_command, argv[0]);
-      continue;
+      if (has(cmd_index, *aliases, alias_size)) {
+        run_alias();
+      } else {
+        printf(fmt1_unrecognized_command, argv[0]);
+        continue;
+      }
     }
-
+    
     auto cmd = builtin_commands[cmd_index];
 
     if (argc > 1 && argv[1][0] == help_char)
