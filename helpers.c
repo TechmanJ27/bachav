@@ -4,33 +4,42 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <string.h>
-bool HASFLAG(int argc, char* argv[], char* flag) 
-{
-  for (int i = 0; i < argc; i++) {
-    if (strcmp(flag, argv[i]) == 0) return true;
-  } return false;
-}
-bool HASFLAGS(int argc, char* argv[])
-{
-  char* current;
-  for (int i = 0; i < argc; i++) {
-    current = argv[i];
-    if (current[0]=='+') return true;
-  } 
+#include <limits.h>
+
+bool HASFLAG(int argc, char* argv[], char* flag) {
+  for (int i = 0; i < argc; i++)
+    if (strcmp(flag, argv[i]) == 0)
+      return true;
+
   return false;
 }
-short HOWMANYFLAGS(int argc, char* argv[])
-{
-  short count = 0;
+
+bool HASFLAGS(int argc, char* argv[]) {
   char* current;
+
   for (int i = 0; i < argc; i++) {
     current = argv[i];
-    if (current[0]=='+') count++;
+    if (current[0] == '+')
+      return true;
   } 
+
+  return false;
+}
+
+short HOWMANYFLAGS(int argc, char* argv[]) {
+  short count = 0;
+  char* current;
+
+  for (int i = 0; i < argc; i++) {
+    current = argv[i];
+    if (current[0] == '+')
+      count++;
+  } 
+
   return count;
 }
-bool deletedir(const char* pathname)
-{
+
+bool deletedir(const char* pathname) {
   DIR* dir = opendir(pathname);
   if (!dir) {
     printf("Error: could not open directory '%s':\n", pathname);
@@ -41,7 +50,8 @@ bool deletedir(const char* pathname)
   struct dirent* entry;
   while ((entry = readdir(dir)) != NULL) {
     const char* name = entry->d_name;
-    if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0) continue;
+    if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
+      continue;
 
     char path[PATH_MAX];
     snprintf(path, sizeof(path), "%s/%s", pathname, name);
@@ -74,19 +84,21 @@ bool deletedir(const char* pathname)
     perror(NULL);
     return false;
   }
+
   return true;
 }
 
-bool WSHORT(const char* name, const char* dir)
-{
-  FILE*f = fopen("./data/shrx.bvs", "a");
-  if (f == NULL) 
-  {
+bool WSHORT(const char* name, const char* dir) {
+  FILE* f = fopen("./data/shrx.bvs", "a");
+
+  if (f == NULL) {
     printf("Something went wrong trying to save your shortcut.\n");
     return false;
   }
-    fprintf(f, "%s>%s\n", name, dir);
+
+  fprintf(f, "%s>%s\n", name, dir);
   fclose(f);
+
   return true;
 }
 
