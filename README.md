@@ -46,6 +46,7 @@ Don't be shy to ask! Collaboration and usage are welcome, I just want to be noti
 | `close` | Exits Bachav. |
 | `goto` | Changes current working directory |
 | `del` | Deletes files and directories |
+| `hist` | Shows command history, up to the last 100 commands |
 
 *Command availability and functionality may change during development.*
 
