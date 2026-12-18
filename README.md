@@ -77,5 +77,4 @@ There are no bugs in this version that I am aware of (hooray!)
 
 ## Upcoming features
 
-- `peek` showing the current directory without needing to type `peek .`
 - `command?` syntax to print command help
